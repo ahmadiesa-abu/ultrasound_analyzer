@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ t('print.title', id=session.id) }}</title>
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", "Noto Naskh Arabic", "Noto Sans Hebrew", serif;
+      color: #111;
+      margin: 32px;
+      text-align: start;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; margin: 12px 0 24px; }
+    .meta .label { color: #666; display: block; font-size: 11px; text-transform: uppercase; }
+    .notes { white-space: pre-wrap; font-size: 13px; line-height: 1.6; border: 1px solid #ddd; padding: 16px; min-height: 120px; text-align: start; }
+    .sign { display: flex; justify-content: space-between; margin-top: 40px; font-size: 13px; }
+    .sign .line { border-top: 1px solid #333; width: 240px; padding-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>{{ t('print.heading') }}</h1>
+  <div class="meta">
+    <div><span class="label">{{ t('print.session') }}</span>#{{ session.id }}</div>
+    <div><span class="label">{{ t('label.patient_ref') }}</span>{{ session.patient_ref or "—" }}</div>
+    <div><span class="label">{{ t('label.exam_type') }}</span>{{ session.exam_type or "—" }}</div>
+    <div><span class="label">{{ t('label.operator') }}</span>{{ session.operator or "—" }}</div>
+    <div><span class="label">{{ t('label.created') }}</span>{{ session.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+  </div>
+
+  <div class="notes">{{ session.report_text or t('print.no_report') }}</div>
+
+  <div class="sign">
+    <div class="line">
+      {% if session.is_signed %}{{ t('print.signed', name=session.signed_by, date=session.signed_at.strftime("%Y-%m-%d %H:%M")) }}{% else %}{{ t('print.signature') }}{% endif %}
+    </div>
+  </div>
+
+  <script>window.print && setTimeout(function () { window.print(); }, 400);</script>
+</body>
+</html>

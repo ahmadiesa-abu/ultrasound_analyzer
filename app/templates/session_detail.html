@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ t('print.session') }} #{{ session.id }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>{{ t('print.session') }} #{{ session.id }}</h1>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('sessions.report', session_id=session.id) }}">{{ t('action.view_report') }}</a>
+      <a class="btn" href="{{ url_for('sessions.index') }}">{{ t('action.all_sessions') }}</a>
+    </div>
+  </div>
+
+  <section class="card meta">
+    <div><span class="label">{{ t('label.patient_ref') }}</span> {{ session.patient_ref or "—" }}</div>
+    <div><span class="label">{{ t('label.exam_type') }}</span> {{ session.exam_type or "—" }}</div>
+    <div><span class="label">{{ t('label.operator') }}</span> {{ session.operator or "—" }}</div>
+    <div><span class="label">{{ t('label.created') }}</span> {{ session.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+    <div>
+      <span class="label">{{ t('label.status') }}</span>
+      {% if session.is_signed %}
+        <span class="badge good">{{ t('status.signed_by', name=session.signed_by) }}</span>
+      {% else %}
+        <span class="badge fair">{{ t('status.draft') }}</span>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if not session.is_signed %}
+    <section class="card">
+      <h2>{{ t('upload.heading') }}</h2>
+      <p class="muted">
+        {{ t('upload.instructions', interval=frame_interval, max=max_video_frames)|safe }}
+      </p>
+      <form method="post" action="{{ url_for('sessions.upload', session_id=session.id) }}" enctype="multipart/form-data" class="upload-form">
+        <input type="file" name="files" accept="image/*,video/*,.zip,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.dcm,.dicom" multiple required>
+        <label class="inline-field">
+          {{ t('upload.frame_gap') }}
+          <input type="number" name="interval" min="0.5" step="0.5" value="{{ frame_interval }}">
+        </label>
+        <button class="btn primary" type="submit">{{ t('upload.submit') }}</button>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if findings and findings.summary %}
+    <section class="card">
+      <h2>{{ t('analysis.heading') }}</h2>
+      <div class="stats">
+        <div class="stat"><span class="num">{{ findings.summary.total }}</span><span class="cap">{{ t('stat.images') }}</span></div>
+        <div class="stat"><span class="num">{{ findings.summary.selected }}</span><span class="cap">{{ t('stat.keyframes') }}</span></div>
+        <div class="stat"><span class="num">{{ findings.summary.good_quality }}</span><span class="cap">{{ t('stat.good_quality') }}</span></div>
+        <div class="stat"><span class="num">{{ findings.summary.duplicates }}</span><span class="cap">{{ t('stat.duplicates') }}</span></div>
+        <div class="stat"><span class="num">{{ findings.summary.poor_quality }}</span><span class="cap">{{ t('stat.poor_quality') }}</span></div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if session.images %}
+    <section class="card">
+      <h2>{{ t('images.heading') }}</h2>
+      <div class="grid">
+        {% for img in session.images %}
+          <figure class="thumb {{ 'selected' if img.selected else '' }}">
+            <img src="{{ url_for('sessions.thumb', session_id=session.id, filename=img.thumb_name) }}" alt="{{ img.original_name }}">
+            <figcaption>
+              <span class="badge {{ img.quality_label }}">{{ t('quality.' ~ img.quality_label) }}</span>
+              {% if img.selected %}<span class="badge selected">{{ t('badge.keyframe') }}</span>{% endif %}
+              {% if img.is_duplicate %}<span class="badge poor">{{ t('badge.duplicate') }}</span>{% endif %}
+              <div class="score">{{ t('images.sharpness') }} {{ '%.0f'|format(img.blur_score or 0) }}</div>
+              {% if img.reasons %}
+                <div class="reasons">{% for reason in img.reasons %}{{ t('reason.' ~ reason) }}{{ ', ' if not loop.last else '' }}{% endfor %}</div>
+              {% endif %}
+            </figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <div class="empty"><p>{{ t('images.no_images') }}</p></div>
+  {% endif %}
+
+  {% if not session.is_signed %}
+    <form method="post" action="{{ url_for('sessions.delete_session', session_id=session.id) }}" onsubmit="return confirm('{{ t('confirm.delete') }}');">
+      <button class="btn danger small" type="submit">{{ t('action.delete_session') }}</button>
+    </form>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ t('report.title', id=session.id) }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>{{ t('report.page_heading', id=session.id) }}</h1>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('sessions.detail', session_id=session.id) }}">{{ t('action.back_to_session') }}</a>
+      <a class="btn" href="{{ url_for('sessions.print_report', session_id=session.id) }}" target="_blank">{{ t('action.printable') }}</a>
+    </div>
+  </div>
+
+  {% if session.is_signed %}
+    <div class="signed-banner">
+      {{ t('banner.signed', name=session.signed_by, date=session.signed_at.strftime("%Y-%m-%d %H:%M")) }}
+    </div>
+  {% endif %}
+
+  <section class="card meta">
+    <div><span class="label">{{ t('label.patient_ref') }}</span> {{ session.patient_ref or "—" }}</div>
+    <div><span class="label">{{ t('label.exam_type') }}</span> {{ session.exam_type or "—" }}</div>
+    <div><span class="label">{{ t('label.operator') }}</span> {{ session.operator or "—" }}</div>
+    <div><span class="label">{{ t('label.language') }}</span> {{ languages.get(session.language, languages['en']).native }}</div>
+    <div><span class="label">{{ t('label.created') }}</span> {{ session.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>{{ t('report.doctor_heading') }}</h2>
+      {% if not session.is_signed %}
+        <div class="actions">
+          <form method="post" action="{{ url_for('sessions.set_language', session_id=session.id) }}" class="form-inline">
+            <select name="language" aria-label="{{ t('report.language_label') }}">
+              {% for code, meta in languages.items() %}
+                <option value="{{ code }}" {{ 'selected' if code == session.language else '' }}>{{ meta.native }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn small" type="submit">{{ t('action.apply') }}</button>
+          </form>
+          <form method="post" action="{{ url_for('sessions.generate_report', session_id=session.id) }}">
+            <button class="btn" type="submit">
+              {{ t('report.regenerate') if session.report_text else t('report.generate') }}
+            </button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+    <form method="post" action="{{ url_for('sessions.save_report', session_id=session.id) }}">
+      <textarea name="report" rows="18" placeholder="{{ t('report.placeholder') }}" {{ 'readonly' if session.is_signed else '' }}>{{ session.report_text or "" }}</textarea>
+      {% if not session.is_signed %}
+        <div class="actions">
+          <button class="btn" type="submit">{{ t('action.save_changes') }}</button>
+        </div>
+      {% endif %}
+    </form>
+  </section>
+
+  {% if session.is_signed %}
+    <p class="muted">{{ t('report.signed_locked') }}</p>
+  {% else %}
+    <section class="card sign-box">
+      <h2>{{ t('sign.heading') }}</h2>
+      <p class="muted">{{ t('sign.instructions') }}</p>
+      <form method="post" action="{{ url_for('sessions.sign', session_id=session.id) }}" class="form-inline">
+        <input type="text" name="signed_by" placeholder="{{ t('sign.name_placeholder') }}" value="{{ session.operator or '' }}" required>
+        <button class="btn primary" type="submit">{{ t('action.sign_report') }}</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

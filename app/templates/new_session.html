@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t('new.heading') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+  <h1>{{ t('new.heading') }}</h1>
+  <form method="post" class="card form">
+    <label>
+      {{ t('form.patient_ref') }}
+      <input type="text" name="patient_ref" placeholder="{{ t('form.patient_ref_placeholder') }}">
+    </label>
+    <label>
+      {{ t('form.operator') }}
+      <input type="text" name="operator" placeholder="{{ t('form.operator_placeholder') }}">
+    </label>
+    <label>
+      {{ t('form.exam_type') }}
+      <input type="text" name="exam_type" placeholder="{{ t('form.exam_type_placeholder') }}">
+    </label>
+    <label>
+      {{ t('form.language') }}
+      <select name="language">
+        {% for code, meta in languages.items() %}
+          <option value="{{ code }}" {{ 'selected' if code == lang else '' }}>{{ meta.native }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="actions">
+      <button class="btn primary" type="submit">{{ t('form.create_session') }}</button>
+      <a class="btn" href="{{ url_for('sessions.index') }}">{{ t('action.cancel') }}</a>
+    </div>
+  </form>
+{% endblock %}

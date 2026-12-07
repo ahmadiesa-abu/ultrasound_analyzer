@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t('index.heading') }} · {{ t('app.name') }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>{{ t('index.heading') }}</h1>
+    <a class="btn primary" href="{{ url_for('sessions.new_session') }}">{{ t('nav.new_session') }}</a>
+  </div>
+
+  {% if sessions %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ t('table.patient_ref') }}</th>
+          <th>{{ t('table.exam_type') }}</th>
+          <th>{{ t('table.operator') }}</th>
+          <th>{{ t('table.images') }}</th>
+          <th>{{ t('table.status') }}</th>
+          <th>{{ t('table.created') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+          <tr>
+            <td>{{ s.id }}</td>
+            <td>{{ s.patient_ref or "—" }}</td>
+            <td>{{ s.exam_type or "—" }}</td>
+            <td>{{ s.operator or "—" }}</td>
+            <td>{{ s.images|length }}</td>
+            <td>
+              {% if s.is_signed %}
+                <span class="badge good">{{ t('status.signed') }}</span>
+              {% elif s.images %}
+                <span class="badge fair">{{ t('status.analyzed') }}</span>
+              {% else %}
+                <span class="badge">{{ t('status.empty') }}</span>
+              {% endif %}
+            </td>
+            <td>{{ s.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td><a class="btn small" href="{{ url_for('sessions.detail', session_id=s.id) }}">{{ t('action.open') }}</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty">
+      <p>{{ t('index.empty') }}</p>
+      <a class="btn primary" href="{{ url_for('sessions.new_session') }}">{{ t('index.create_first') }}</a>
+    </div>
+  {% endif %}
+{% endblock %}
